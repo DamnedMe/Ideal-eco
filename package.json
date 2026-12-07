@@ -13,13 +13,17 @@
     "preview": "vite preview",
     "cap:sync": "cap sync android",
     "android:apk": "cap sync android && cd android && gradlew.bat assembleDebug",
-    "test:update": "node --experimental-strip-types scripts/update.check.ts"
+    "test:update": "node --experimental-strip-types scripts/update.check.ts",
+    "test:sqlexport": "node --experimental-strip-types scripts/sql-export.check.ts"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.2",
     "@capacitor/app": "^8.1.2",
+    "@capacitor/clipboard": "^8.0.1",
     "@capacitor/core": "^8.5.2",
+    "@capacitor/filesystem": "^8.1.6",
     "@capacitor/preferences": "^8.0.1",
+    "@capacitor/share": "^8.0.3",
     "jsqr": "^1.4.0",
     "lucide-react": "^0.344.0",
     "react": "^18.3.1",
