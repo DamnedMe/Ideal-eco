@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Folder, File as FileIcon, ChevronRight, Save, ArrowLeft, Loader2, Code2, RefreshCw, Eye, FileCode2 } from 'lucide-react'
 import { useRemoteStore } from '../lib/store'
 import { useNavStore } from '../lib/nav'
 import { useBridgeRefresh } from './bridgeHelpers'
 import { MarkdownView, isMarkdown } from '../components/MarkdownView'
+import { highlight, languageOf } from '../lib/highlight'
 
 interface Entry {
   name: string
@@ -60,6 +61,7 @@ export function EditorScreen() {
   const taRef = useRef<HTMLTextAreaElement>(null)
   const gutterRef = useRef<HTMLPreElement>(null)
   const bandRef = useRef<HTMLDivElement>(null)
+  const hlRef = useRef<HTMLPreElement>(null)
   const markRef = useRef(mark)
   markRef.current = mark
 
@@ -142,6 +144,16 @@ export function EditorScreen() {
     const ta = taRef.current
     if (!ta) return
     if (gutterRef.current) gutterRef.current.scrollTop = ta.scrollTop
+    const hl = hlRef.current
+    if (hl) {
+      // the colours sit exactly under the text: same box minus the textarea's scrollbars
+      hl.style.left = `${ta.offsetLeft}px`
+      hl.style.top = `${ta.offsetTop}px`
+      hl.style.width = `${ta.clientWidth}px`
+      hl.style.height = `${ta.clientHeight}px`
+      hl.scrollTop = ta.scrollTop
+      hl.scrollLeft = ta.scrollLeft
+    }
     if (bandRef.current && markRef.current) {
       bandRef.current.style.transform = `translateY(${(markRef.current - 1) * lineHeight(ta) - ta.scrollTop}px)`
     }
@@ -168,6 +180,20 @@ export function EditorScreen() {
       setError((e as Error).message)
     }
   }
+
+  // syntax colours by the file's extension, a frame behind the typing (deferred) so a keystroke never waits for them
+  const lang = useMemo(() => languageOf(file), [file])
+  const deferredContent = useDeferredValue(content)
+  const coloured = useMemo(() => (fileLoading ? null : highlight(deferredContent, lang)), [deferredContent, lang, fileLoading])
+  useLayoutEffect(() => syncScroll(), [coloured, syncScroll])
+  useEffect(() => {
+    const ta = taRef.current
+    if (!ta || !coloured) return
+    // rotating the phone or the keyboard opening resizes the textarea
+    const ro = new ResizeObserver(() => syncScroll())
+    ro.observe(ta)
+    return () => ro.disconnect()
+  }, [coloured !== null, file, syncScroll]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const lineCount = useMemo(() => content.split('\n').length, [content])
   const gutter = useMemo(() => Array.from({ length: lineCount }, (_, i) => i + 1).join('\n'), [lineCount])
@@ -223,6 +249,7 @@ export function EditorScreen() {
                 <span className="name">{dirty ? '● ' : ''}{file.slice(parentOf(file).length + 1)}</span>
                 {mark && <span className="dir">riga {mark}</span>}
               </span>
+              {lang && <span className="side-tag lang-chip">{lang.label}</span>}
             </div>
             <div className="row editor-actions">
               {markdown && (
@@ -249,9 +276,13 @@ export function EditorScreen() {
             <div className="code-wrap">
               <pre ref={gutterRef} className="gutter" aria-hidden>{gutter}</pre>
               {mark && !fileLoading && <div ref={bandRef} className="line-band" />}
+              {coloured !== null && (
+                // trailing " ": a final empty line still counts, as it does in the textarea
+                <pre ref={hlRef} className="code-hl" aria-hidden dangerouslySetInnerHTML={{ __html: coloured + (deferredContent.endsWith('\n') ? ' ' : '') }} />
+              )}
               <textarea
                 ref={taRef}
-                className="code"
+                className={coloured !== null ? 'code hl' : 'code'}
                 value={content}
                 spellCheck={false}
                 autoCapitalize="off"
