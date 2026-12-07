@@ -8,7 +8,7 @@ function rgba(hex: string, alpha: number): string {
 }
 
 /**
- * Applies the desktop theme (dark/light + primary color), like the IDE does in App.tsx.
+ * Applies the desktop theme (dark/light + Ideal style + primary color), like the IDE does in App.tsx.
  * Without one (bridge up to IDE 0.1.2, or offline) the last theme seen is kept.
  */
 export function applyTheme(theme: RemoteTheme | null | undefined): void {
@@ -21,6 +21,9 @@ export function applyTheme(theme: RemoteTheme | null | undefined): void {
   }
   const root = document.documentElement
   root.dataset.theme = t?.mode === 'light' ? 'light' : 'dark'
+  // the desktop's Ideal style (Indaco / Lavanda): the brand palette over the theme's tokens
+  if (t?.palette === 'ideal') root.dataset.palette = 'ideal'
+  else delete root.dataset.palette
   // the theme's own accent stays when the desktop sends none or a malformed one
   for (const prop of ['--accent', '--accent-dim', '--accent-soft']) root.style.removeProperty(prop)
   if (t?.accent && /^#[0-9a-f]{6}$/i.test(t.accent)) {
