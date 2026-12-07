@@ -82,8 +82,10 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Looks like the IDE: its theme and primary color, the last one seen while offline.
-  useEffect(() => applyTheme(theme), [theme?.mode, theme?.accent])
+  // Looks like the IDE: its theme, primary color, layout and editor colors, the last one seen while offline.
+  const syntaxKey = theme?.syntax ? Object.values(theme.syntax).join() : ''
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => applyTheme(theme), [theme?.mode, theme?.accent, theme?.palette, theme?.layout, syntaxKey])
 
   // A new session supersedes whatever the banner was reporting.
   useEffect(() => setBannerError(null), [token])
