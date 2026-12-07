@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Database, Play, Loader2, RefreshCw, Table2, ChevronRight, ArrowLeft, Square } from 'lucide-react'
+import { Database, Play, Loader2, RefreshCw, Table2, ChevronRight, ArrowLeft, Square, Download } from 'lucide-react'
 import { useRemoteStore, sendConfirmed } from '../lib/store'
 import { isDeclined } from './bridgeHelpers'
+import type { BridgeResultSet } from '../lib/sqlResultExport'
+import { SqlExportSheet } from './SqlExportSheet'
 
 /** Rows per result set the bridge sends back: a phone cannot render 250k rows anyway. */
 const MAX_ROWS = 1000
@@ -24,7 +26,7 @@ interface Conn {
 
 interface QueryResult {
   queryId: string
-  results: { columns: string[]; rows: Record<string, unknown>[]; rowCount: number }[]
+  results: (BridgeResultSet & { rowCount: number })[]
   totalRowCount: number
   truncated?: boolean
   maxRows?: number
@@ -47,6 +49,7 @@ export function SqlScreen() {
   const [runningId, setRunningId] = useState<string | null>(null)
   const [listLoading, setListLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [exportOpen, setExportOpen] = useState(false)
   // databases and tables share one list: a late answer for the previous one is dropped
   const listSeq = useRef(0)
   const running = runningId !== null
@@ -115,6 +118,7 @@ export function SqlScreen() {
     try {
       const res = await sendConfirmed<QueryResult>('sql.query', { connectionId, query, database, maxRows: MAX_ROWS, queryId })
       setResult(res)
+      setExportOpen(false)
       setResultMutating(isMutatingSql(query))
     } catch (e) {
       if (!isDeclined(e)) setError((e as Error).message)
@@ -240,10 +244,18 @@ export function SqlScreen() {
 
       {result && (
         <div className="card">
-          <div className="muted mono" style={{ fontSize: 11 }}>
-            {result.canceled ? 'query annullata' : `${result.totalRowCount} righe`} · {result.elapsedMs} ms
-            {result.truncated ? ` · troncate a ${result.maxRows ?? MAX_ROWS} per risultato` : ''}
-            {resultMutating && result.rowsAffected?.length ? ` · ${result.rowsAffected.join(', ')} righe modificate` : ''}
+          <div className="row between" style={{ alignItems: 'flex-start' }}>
+            <div className="muted mono" style={{ fontSize: 11 }}>
+              {result.canceled ? 'query annullata' : `${result.totalRowCount} righe`} · {result.elapsedMs} ms
+              {result.truncated ? ` · troncate a ${result.maxRows ?? MAX_ROWS} per risultato` : ''}
+              {resultMutating && result.rowsAffected?.length ? ` · ${result.rowsAffected.join(', ')} righe modificate` : ''}
+            </div>
+            {/* sets without columns (rows affected only) have nothing to export */}
+            {result.results.some((rs) => rs.columns.length > 0) && (
+              <button className="btn small" data-testid="sql-export" onClick={() => setExportOpen(true)}>
+                <Download size={13} /> esporta
+              </button>
+            )}
           </div>
           {result.results.map((rs, idx) => (
             <div key={idx} style={{ overflowX: 'auto' }}>
@@ -273,6 +285,14 @@ export function SqlScreen() {
             </div>
           ))}
         </div>
+      )}
+
+      {result && exportOpen && (
+        <SqlExportSheet
+          results={result.results}
+          truncatedAt={result.truncated ? result.maxRows ?? MAX_ROWS : undefined}
+          onClose={() => setExportOpen(false)}
+        />
       )}
     </>
   )
