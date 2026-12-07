@@ -6,7 +6,7 @@ import { useRemoteStore, sendConfirmed } from '../lib/store'
 import { RemoteError } from '../lib/connection'
 import { isDeclined, useBridgeRefresh } from './bridgeHelpers'
 import {
-  CHAIN_STATUS, STAGES, actionable, chainFollows, chainNotice, chainSteps, commitCount, createNotice, createdLabel, firstLine, isChainActive, itemCount,
+  CHAIN_STATUS, STAGES, actionable, chainFollows, chainNotice, chainSteps, commitCount, createNotice, createdLabel, firstLine, isChainActive, itemCount, shortType,
   nothingNote, stageRoles, stepsLeft, type Notice
 } from '../lib/release'
 import type {
@@ -167,7 +167,7 @@ export function ReleaseScreen() {
     const list = state.repos.filter((r) => !skip || r.toLowerCase() !== skip.toLowerCase())
     if (current && !list.some((r) => r.toLowerCase() === current.toLowerCase())) list.unshift(current)
     return list.map((r) => (
-      <option key={r} value={r}>{r}{r.toLowerCase() === state.folderRepo.toLowerCase() ? ' (cartella)' : ''}</option>
+      <option key={r} value={r}>{r}</option>
     ))
   }
 
@@ -223,7 +223,7 @@ export function ReleaseScreen() {
             </>
           )}
         </div>
-        {found && !p.error && <div className="muted mono">{commitCount(p.commits.length)} · {itemCount(p.workItems.length)}</div>}
+        {found && !p.error && <div className="muted">{commitCount(p.commits.length)} · {itemCount(p.workItems.length)}</div>}
 
         {p.error && <div className="note err"><XCircle size={13} />{p.error}</div>}
         {!p.error && !found && (
@@ -251,11 +251,11 @@ export function ReleaseScreen() {
                   <span className="wi-text">
                     <span className="wi-meta">
                       <span className="wi-id">#{w.id}</span>
-                      {w.type && <span className="side-tag soft">{w.type}</span>}
-                      {w.state && <span className="muted">{w.state}</span>}
+                      {w.type && <span className="side-tag soft" title={w.type}>{shortType(w.type)}</span>}
                     </span>
-                    <span className="wi-title">{w.title}</span>
+                    <span className="wi-title" title={w.title}>{w.title}</span>
                   </span>
+                  {w.state && <span className="wi-state">{w.state}</span>}
                 </label>
               )
             })}
@@ -351,7 +351,7 @@ export function ReleaseScreen() {
         <div className="row" style={{ minWidth: 0 }}>
           <Rocket size={16} color="var(--accent)" />
           <strong>Rilascio</strong>
-          <span className="muted mono release-project">{state.organization} / {state.project}</span>
+          <span className="muted release-project">{state.organization} · {state.project}</span>
         </div>
         <button className="icon-btn" onClick={() => setReloadTick((t) => t + 1)} disabled={loading || busy} aria-label="ricarica">
           {loading ? <Loader2 size={15} className="spinner" /> : <RefreshCw size={15} />}
@@ -359,11 +359,13 @@ export function ReleaseScreen() {
       </div>
 
       <div className="card">
-        <div className="seg text full" role="group" aria-label="fase">
-          {STAGES.map(([value, label]) => (
+        <div className="field-cap">Promuovi verso</div>
+        <div className="seg text full stage-seg" role="group" aria-label="fase">
+          {STAGES.map(([value, to, from]) => (
             <button key={value} className={stage === value ? 'on' : ''} aria-pressed={stage === value} disabled={busy}
               onClick={() => setStage(value)}>
-              {label}
+              <b>{to}</b>
+              <small>{from}</small>
             </button>
           ))}
         </div>
@@ -376,16 +378,16 @@ export function ReleaseScreen() {
           ))}
         </div>
         <div className="grid-cols">
-          <label className="field">
-            BE
-            <select value={be} disabled={busy || !canRun} onChange={(e) => void saveConfig({ beRepo: e.target.value })}>
+          <label className="field repo-field">
+            <span className="side-tag">BE</span>
+            <select aria-label="repository BE" value={be} disabled={busy || !canRun} onChange={(e) => void saveConfig({ beRepo: e.target.value })}>
               {!be && <option value="">—</option>}
               {repoOptions(be)}
             </select>
           </label>
-          <label className="field">
-            FE
-            <select value={fe} disabled={busy || !canRun} onChange={(e) => void saveConfig({ feRepo: e.target.value })}>
+          <label className="field repo-field">
+            <span className="side-tag">FE</span>
+            <select aria-label="repository FE" value={fe} disabled={busy || !canRun} onChange={(e) => void saveConfig({ feRepo: e.target.value })}>
               <option value="">—</option>
               {repoOptions(fe, be)}
             </select>
@@ -393,6 +395,19 @@ export function ReleaseScreen() {
         </div>
         {state.reposError && (
           <div className="note warn"><AlertTriangle size={13} />repository del project non lette ({state.reposError}): BE e FE restano quelle salvate</div>
+        )}
+        {canRun && (
+          <div className="release-actions">
+            <label className="check-row" title="auto-complete quando le policy sono soddisfatte">
+              <input type="checkbox" checked={autoComplete} disabled={busy} onChange={(e) => setAutoComplete(e.target.checked)} />
+              auto-complete
+            </label>
+            <button className={`btn ${stage === 'dev-qa' ? 'primary' : 'caution'}`} onClick={() => void run()}
+              disabled={todo.length === 0 || busy || loading}>
+              {busy ? <Loader2 size={14} className="spinner" /> : chainMode ? <Link2 size={14} /> : <GitPullRequest size={14} />}
+              {runLabel}
+            </button>
+          </div>
         )}
       </div>
 
@@ -411,25 +426,11 @@ export function ReleaseScreen() {
         <div className={notice.error ? 'error-banner' : 'changes-notice'} onClick={() => setNotice(null)}>{notice.text}</div>
       )}
 
-      {canRun && (
-        <div className="release-actions">
-          <label className="check-row">
-            <input type="checkbox" checked={autoComplete} disabled={busy} onChange={(e) => setAutoComplete(e.target.checked)} />
-            auto-complete quando le policy sono soddisfatte
-          </label>
-          <button className={`btn ${stage === 'dev-qa' ? 'primary' : 'caution'}`} onClick={() => void run()}
-            disabled={todo.length === 0 || busy || loading}>
-            {busy ? <Loader2 size={14} className="spinner" /> : chainMode ? <Link2 size={14} /> : <GitPullRequest size={14} />}
-            {runLabel}
-          </button>
-        </div>
-      )}
 
       {chains.length > 0 && (
         <section className="release-chains" aria-label="catene in corso">
           <div className="zone-head plain">
             <Link2 size={12} /> catene in corso
-            <span className="hint">seguite da Ideal ogni 30 s, anche dopo un riavvio</span>
           </div>
           {chains.map(renderChain)}
         </section>

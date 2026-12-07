@@ -4,11 +4,16 @@ import type {
   ReleaseChainItem, ReleaseChainStatus, ReleaseChainView, ReleaseCreated, ReleaseRepoPreview, ReleaseRole, ReleaseSide, ReleaseStage
 } from '../shared/remote/protocol'
 
-export const STAGES: [ReleaseStage, string][] = [
-  ['dev-qa', 'develop → qa'],
-  ['qa-prod', 'qa → prod'],
-  ['dev-qa-prod', 'dev → qa → prod']
+/** stage, the branch it promotes to, where from (two short lines: a phone has little width) */
+export const STAGES: [ReleaseStage, string, string][] = [
+  ['dev-qa', 'qa', 'da develop'],
+  ['qa-prod', 'prod', 'da qa'],
+  ['dev-qa-prod', 'qa → prod', 'catena completa']
 ]
+
+/** Azure DevOps work item types, short enough for one line on a phone. */
+const WI_SHORT: Record<string, string> = { 'Product Backlog Item': 'PBI', 'User Story': 'Story' }
+export const shortType = (type: string): string => WI_SHORT[type] ?? type
 
 export const commitCount = (n: number): string => `${n} commit`
 export const itemCount = (n: number): string => `${n} work item`
@@ -119,16 +124,16 @@ export function chainSteps(item: ReleaseChainItem): { step1: string; step2: stri
   const warn2 = prodWaiting && !item.prodReused && !!item.prodNoAutoComplete
   const step1 = !item.qaPr
     ? 'nulla da promuovere'
-    : qaWaiting ? `in attesa del completamento${warn1 ? ` · ${NOT_ARMED}` : ''}`
+    : qaWaiting ? `in attesa${warn1 ? ` · ${NOT_ARMED}` : ''}`
       // a qa → prod PR only exists once develop → qa is completed
       : item.status === 'creating-prod' || prodWaiting || item.status === 'done' || item.prodPr ? 'completata' : ''
   const step2 = item.prodPr
     ? prodWaiting
-      ? item.prodReused ? 'già attiva: seguita dalla catena, in attesa del completamento' : `in attesa del completamento${warn2 ? ` · ${NOT_ARMED}` : ''}`
+      ? item.prodReused ? 'già attiva, in attesa' : `in attesa${warn2 ? ` · ${NOT_ARMED}` : ''}`
       : item.prodDone ? 'completata'
         // no longer followed: failed = the qa → prod PR was abandoned; cancelled = it stays as it is
         : item.status === 'failed' ? 'abbandonata' : item.prodReused ? 'già attiva' : 'creata'
-    : qaWaiting ? `partirà quando la PR ${dev} → ${qa} è completata`
+    : qaWaiting ? `dopo ${dev} → ${qa}`
       : item.status === 'creating-prod' ? 'creazione in corso…'
         : item.status === 'cancelled' ? 'non creata: catena annullata'
           : item.status === 'failed' ? 'non creata' : item.note ?? ''

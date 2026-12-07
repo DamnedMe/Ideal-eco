@@ -1,6 +1,20 @@
-import type { RemoteTheme } from '../shared/remote/protocol'
+import type { RemoteSyntaxColors, RemoteTheme } from '../shared/remote/protocol'
 
 const THEME_KEY = 'damnedcloud.theme'
+
+/** RemoteSyntaxColors key → the editor's CSS variable (styles.css has defaults per theme). */
+const SYNTAX_VARS: Record<keyof RemoteSyntaxColors, string> = {
+  keyword: '--syn-keyword',
+  controlFlow: '--syn-control',
+  type: '--syn-type',
+  identifier: '--syn-ident',
+  number: '--syn-number',
+  string: '--syn-string',
+  comment: '--syn-comment',
+  delimiter: '--syn-delim',
+  method: '--syn-method'
+}
+const HEX = /^#[0-9a-f]{6}$/i
 
 function rgba(hex: string, alpha: number): string {
   const n = parseInt(hex.slice(1), 16)
@@ -8,7 +22,7 @@ function rgba(hex: string, alpha: number): string {
 }
 
 /**
- * Applies the desktop theme (dark/light + Ideal style + primary color), like the IDE does in App.tsx.
+ * Applies the desktop theme (dark/light + Ideal style + primary color + layout + editor colors), like the IDE does in App.tsx.
  * Without one (bridge up to IDE 0.1.2, or offline) the last theme seen is kept.
  */
 export function applyTheme(theme: RemoteTheme | null | undefined): void {
@@ -26,10 +40,19 @@ export function applyTheme(theme: RemoteTheme | null | undefined): void {
   else delete root.dataset.palette
   // the theme's own accent stays when the desktop sends none or a malformed one
   for (const prop of ['--accent', '--accent-dim', '--accent-soft']) root.style.removeProperty(prop)
-  if (t?.accent && /^#[0-9a-f]{6}$/i.test(t.accent)) {
+  if (t?.accent && HEX.test(t.accent)) {
     root.style.setProperty('--accent', t.accent)
     root.style.setProperty('--accent-dim', rgba(t.accent, 0.13))
     root.style.setProperty('--accent-soft', rgba(t.accent, 0.06))
+  }
+  // Settings › Theme › Layout on the desktop: rounded tiles with even gaps
+  if (t?.layout === 'bento') root.dataset.layout = 'bento'
+  else delete root.dataset.layout
+  // the IDE editor's colors for the code view; the theme's defaults where one is missing
+  for (const [key, prop] of Object.entries(SYNTAX_VARS) as [keyof RemoteSyntaxColors, string][]) {
+    const c = t?.syntax?.[key]
+    if (c && HEX.test(c)) root.style.setProperty(prop, c)
+    else root.style.removeProperty(prop)
   }
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg-elev').trim())
 }
