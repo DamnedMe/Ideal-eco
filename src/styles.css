@@ -24,6 +24,16 @@
   --info: #44bbff;
   --info-bg: rgba(68, 187, 255, 0.08);
   color-scheme: dark;
+  /* editor syntax: the IDE's defaults for this theme; lib/theme.ts sets the desktop's own */
+  --syn-keyword: #d2a8ff;
+  --syn-control: #ff7b72;
+  --syn-type: #4ec9b0;
+  --syn-ident: #c9d1d9;
+  --syn-number: #d2a8ff;
+  --syn-string: #a5d6ff;
+  --syn-comment: #8b949e;
+  --syn-delim: #ff7b72;
+  --syn-method: #dcdcaa;
 }
 
 [data-theme='light'] {
@@ -49,6 +59,16 @@
   --info: #0088cc;
   --info-bg: rgba(0, 136, 204, 0.07);
   color-scheme: light;
+  /* editor syntax: the IDE's defaults for this theme; lib/theme.ts sets the desktop's own */
+  --syn-keyword: #7722ee;
+  --syn-control: #cc2244;
+  --syn-type: #008855;
+  --syn-ident: #111122;
+  --syn-number: #7722ee;
+  --syn-string: #0088cc;
+  --syn-comment: #8899aa;
+  --syn-delim: #cc2244;
+  --syn-method: #bb7700;
 }
 
 /* Ideal style (Settings › Theme › style on the desktop): the logo's indigo → violet, Indaco when
@@ -76,6 +96,16 @@
   --error-bg: rgba(248, 113, 113, 0.1);
   --info: #60a5fa;
   --info-bg: rgba(96, 165, 250, 0.08);
+  /* editor syntax: the IDE's defaults for this theme; lib/theme.ts sets the desktop's own */
+  --syn-keyword: #c4b5fd;
+  --syn-control: #f472b6;
+  --syn-type: #7dd3fc;
+  --syn-ident: #e4e1f5;
+  --syn-number: #f0abfc;
+  --syn-string: #a7f3d0;
+  --syn-comment: #7c78a3;
+  --syn-delim: #f9a8d4;
+  --syn-method: #fde68a;
 }
 
 [data-theme='light'][data-palette='ideal'] {
@@ -101,6 +131,16 @@
   --error-bg: rgba(220, 38, 38, 0.07);
   --info: #2563eb;
   --info-bg: rgba(37, 99, 235, 0.07);
+  /* editor syntax: the IDE's defaults for this theme; lib/theme.ts sets the desktop's own */
+  --syn-keyword: #6d28d9;
+  --syn-control: #be185d;
+  --syn-type: #0e7490;
+  --syn-ident: #1a1530;
+  --syn-number: #a21caf;
+  --syn-string: #047857;
+  --syn-comment: #7a7596;
+  --syn-delim: #be185d;
+  --syn-method: #b45309;
 }
 
 :root {
@@ -1049,6 +1089,61 @@ textarea.code {
   overflow: auto;
 }
 
+/* syntax colours (lib/highlight.ts): a <pre> under the textarea, whose own text turns transparent;
+   same box, font and padding, so every character lands on its coloured twin */
+.code-hl {
+  position: absolute;
+  margin: 0;
+  padding: 10px 12px;
+  font: inherit;
+  white-space: pre;
+  tab-size: 4;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--syn-ident);
+}
+
+textarea.code {
+  tab-size: 4;
+}
+
+textarea.code.hl {
+  color: transparent;
+  caret-color: var(--text);
+}
+
+textarea.code.hl::selection {
+  color: transparent;
+  background: var(--accent-dim);
+}
+
+.hl-kw { color: var(--syn-keyword); }
+.hl-ctl { color: var(--syn-control); }
+.hl-ty { color: var(--syn-type); }
+.hl-fn { color: var(--syn-method); }
+.hl-num { color: var(--syn-number); }
+.hl-str { color: var(--syn-string); }
+.hl-com { color: var(--syn-comment); font-style: italic; }
+.hl-dl { color: var(--syn-delim); }
+
+/* the file's language next to its name */
+.lang-chip {
+  font-family: var(--font);
+  font-size: 10.5px;
+  padding: 2px 8px;
+}
+
+/* a phone on its side: the file takes the whole height, the folder path goes */
+@media (orientation: landscape) and (max-height: 600px) {
+  .content:has(.code-wrap) > .screen-head {
+    display: none;
+  }
+
+  .code-wrap {
+    min-height: 0;
+  }
+}
+
 /* ─── rendered Markdown (as the IDE's MarkdownView, src/styles/global.css) ──── */
 
 .md-view {
@@ -1158,6 +1253,50 @@ textarea.code {
   font-family: var(--mono);
   font-size: 11.5px;
   white-space: nowrap;
+}
+
+/* stage: where it promotes to, and from where, on two short lines */
+.field-cap {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: -2px;
+}
+
+.seg.stage-seg button {
+  height: auto;
+  padding: 7px 4px;
+  flex-direction: column;
+  gap: 1px;
+  font-family: var(--font);
+  line-height: 1.15;
+}
+
+.stage-seg b {
+  font-size: 14px;
+}
+
+.stage-seg small {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.stage-seg .on small {
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* BE / FE: the side as a chip in front of its repository */
+label.field.repo-field {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.repo-field select {
+  flex: 1;
+  min-width: 0;
+  padding-left: 10px;
 }
 
 .release-empty {
@@ -1336,6 +1475,7 @@ select.branch-pick.missing {
 }
 
 .wi-row {
+  align-items: center;
   padding: 8px 0;
   border-top: 1px solid var(--border-subtle);
 }
@@ -1350,18 +1490,20 @@ select.branch-pick.missing {
   accent-color: var(--accent);
 }
 
+/* one line per work item: id, short type, title cut with an ellipsis, state at the end */
 .wi-text {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: baseline;
+  gap: 6px;
+  flex: 1;
   min-width: 0;
 }
 
 .wi-meta {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-shrink: 0;
+  gap: 4px;
   font-size: 11px;
 }
 
@@ -1373,10 +1515,19 @@ select.branch-pick.missing {
 .wi-title {
   font-size: 12.5px;
   color: var(--text-dim);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  min-width: 0;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wi-state {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 .link-btn {
@@ -1408,23 +1559,23 @@ select.branch-pick.missing {
   text-overflow: ellipsis;
 }
 
-/* always within reach of the thumb, at the bottom of the scroll */
+/* at the end of the choices card, right under what it acts on: one row, never a bar over the list */
 .release-actions {
-  position: sticky;
-  bottom: -12px;
-  margin: 0 calc(-1 * var(--gutter-x)) -12px;
-  padding: 10px var(--gutter-x) 12px;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  background: var(--bg-elev);
-  border-top: 1px solid var(--border);
-  z-index: 1;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.release-actions .check-row {
+  align-items: center;
 }
 
 .release-actions .btn {
-  width: 100%;
-  padding: 11px 14px;
+  padding: 10px 16px;
 }
 
 .check-row {
@@ -1438,25 +1589,6 @@ button.btn.caution {
   color: var(--text-inverse);
 }
 
-@media (orientation: landscape) and (max-height: 600px) {
-  .release-actions {
-    flex-direction: row;
-    align-items: center;
-    bottom: -8px;
-    margin-bottom: -8px;
-    padding-top: 8px;
-    padding-bottom: 8px;
-  }
-
-  .release-actions .check-row {
-    flex: 1;
-    align-items: center;
-  }
-
-  .release-actions .btn {
-    width: auto;
-  }
-}
 
 .release-chains {
   display: flex;

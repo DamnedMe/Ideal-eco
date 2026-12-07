@@ -46,12 +46,12 @@ assert.equal(chainNotice({ created: [], chain: chain([item({ side: 'FE', repo: '
 
 // ── chain steps, as the desktop card ──
 assert.deepEqual(chainSteps(item({ qaPr: { id: 1, url: '' }, qaNoAutoComplete: true })), {
-  step1: 'in attesa del completamento · auto-complete non armato: impostalo da Azure DevOps',
-  step2: 'partirà quando la PR develop → qa è completata', warn1: true, warn2: false
+  step1: 'in attesa · auto-complete non armato: impostalo da Azure DevOps',
+  step2: 'dopo develop → qa', warn1: true, warn2: false
 })
 assert.deepEqual(chainSteps(item({ status: 'creating-prod' })), { step1: 'nulla da promuovere', step2: 'creazione in corso…', warn1: false, warn2: false })
 assert.equal(chainSteps(item({ status: 'waiting-prod', qaPr: { id: 1, url: '' }, prodPr: { id: 2, url: '' }, prodReused: true })).step2,
-  'già attiva: seguita dalla catena, in attesa del completamento')
+  'già attiva, in attesa')
 assert.deepEqual(chainSteps(item({ status: 'done', qaPr: { id: 1, url: '' }, prodPr: { id: 2, url: '' }, prodDone: true })).step1 + '|' +
   chainSteps(item({ status: 'done', qaPr: { id: 1, url: '' }, prodPr: { id: 2, url: '' }, prodDone: true })).step2, 'completata|completata')
 assert.equal(chainSteps(item({ status: 'failed', qaPr: { id: 1, url: '' }, prodPr: { id: 2, url: '' } })).step2, 'abbandonata')
