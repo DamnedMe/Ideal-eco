@@ -1,5 +1,5 @@
 /* Tokens from Ideal (src/styles/themes/*.css): data-theme and the primary color come from the
-   desktop (lib/theme.ts); #00aaff is the IDE's default primary color. */
+   desktop (lib/theme.ts); #bc9ffe is the IDE's default primary color. */
 :root,
 [data-theme='dark'] {
   --bg: #000000;
@@ -12,9 +12,9 @@
   --text-dim: #9999aa;
   --text-muted: #666677;
   --text-inverse: #000000;
-  --accent: #00aaff;
-  --accent-dim: rgba(0, 170, 255, 0.13);
-  --accent-soft: rgba(0, 170, 255, 0.06);
+  --accent: #bc9ffe;
+  --accent-dim: rgba(188, 159, 254, 0.13);
+  --accent-soft: rgba(188, 159, 254, 0.06);
   --success: #00ff77;
   --success-bg: rgba(0, 255, 119, 0.09);
   --warning: #ffbb00;
