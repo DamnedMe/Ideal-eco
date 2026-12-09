@@ -48,6 +48,9 @@ export function applyTheme(theme: RemoteTheme | null | undefined): void {
   // Settings › Theme › Layout on the desktop: rounded tiles with even gaps
   if (t?.layout === 'bento') root.dataset.layout = 'bento'
   else delete root.dataset.layout
+  // …and the spacing chosen there (Settings › Theme › Layout › spacing): one gap for every tile; 12px when absent
+  if (typeof t?.gap === 'number' && t.gap >= 0 && t.gap <= 32) root.style.setProperty('--b-gap', `${t.gap}px`)
+  else root.style.removeProperty('--b-gap')
   // the IDE editor's colors for the code view; the theme's defaults where one is missing
   for (const [key, prop] of Object.entries(SYNTAX_VARS) as [keyof RemoteSyntaxColors, string][]) {
     const c = t?.syntax?.[key]
