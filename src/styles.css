@@ -74,20 +74,20 @@
 /* Ideal style (Settings › Theme › style on the desktop): the logo's indigo → violet, Indaco when
    dark and Lavanda when light; same tokens as Ideal's src/styles/themes/ideal.css. */
 [data-theme='dark'][data-palette='ideal'] {
-  --bg: #0b0a14;
-  --bg-elev: #14122a;
-  --bg-elev-2: #1a1830;
-  --bg-input: #110f22;
-  --border: #262243;
-  --border-subtle: #1b1830;
-  --text: #eceaf7;
-  --text-dim: #a6a2c6;
-  --text-muted: #8480ac;
-  --text-inverse: #0b0a14;
-  --accent: #a78bfa;
-  --accent-dim: rgba(167, 139, 250, 0.13);
-  --accent-soft: rgba(167, 139, 250, 0.08);
-  --accent-line: linear-gradient(90deg, #6366f1, #a855f7);
+  --bg: #0d0e10;
+  --bg-elev: #16171b;
+  --bg-elev-2: #1c1d22;
+  --bg-input: #15161a;
+  --border: #26272d;
+  --border-subtle: #1b1c21;
+  --text: #e9e9ec;
+  --text-dim: #a6a7ae;
+  --text-muted: #7c7e87;
+  --text-inverse: #0d0e10;
+  --accent: #8f91f8;
+  --accent-dim: rgba(143, 145, 248, 0.13);
+  --accent-soft: rgba(143, 145, 248, 0.08);
+  --accent-line: #8f91f8;
   --success: #4ade80;
   --success-bg: rgba(74, 222, 128, 0.09);
   --warning: #fbbf24;
@@ -97,32 +97,32 @@
   --info: #60a5fa;
   --info-bg: rgba(96, 165, 250, 0.08);
   /* editor syntax: the IDE's defaults for this theme; lib/theme.ts sets the desktop's own */
-  --syn-keyword: #c4b5fd;
-  --syn-control: #f472b6;
-  --syn-type: #7dd3fc;
-  --syn-ident: #e4e1f5;
-  --syn-number: #f0abfc;
-  --syn-string: #a7f3d0;
-  --syn-comment: #7c78a3;
-  --syn-delim: #f9a8d4;
-  --syn-method: #fde68a;
+  --syn-keyword: #9ea2ff;
+  --syn-control: #9ea2ff;
+  --syn-type: #7cc7e8;
+  --syn-ident: #dfe0e4;
+  --syn-number: #f0b37e;
+  --syn-string: #c3d89a;
+  --syn-comment: #6e727b;
+  --syn-delim: #8d9099;
+  --syn-method: #dfe0e4;
 }
 
 [data-theme='light'][data-palette='ideal'] {
-  --bg: #f8f7fe;
+  --bg: #f8f8f9;
   --bg-elev: #ffffff;
-  --bg-elev-2: #f1eefb;
-  --bg-input: #f5f3fd;
-  --border: #ddd8f0;
-  --border-subtle: #ebe7f7;
-  --text: #1a1530;
-  --text-dim: #57527a;
-  --text-muted: #6e6992;
+  --bg-elev-2: #f2f2f4;
+  --bg-input: #f2f2f4;
+  --border: #dddde2;
+  --border-subtle: #ececf0;
+  --text: #18181c;
+  --text-dim: #505159;
+  --text-muted: #6c6e77;
   --text-inverse: #ffffff;
   --accent: #4f46e5;
   --accent-dim: rgba(79, 70, 229, 0.12);
   --accent-soft: rgba(79, 70, 229, 0.06);
-  --accent-line: linear-gradient(90deg, #6366f1, #a855f7);
+  --accent-line: #4f46e5;
   --success: #15803d;
   --success-bg: rgba(21, 128, 61, 0.08);
   --warning: #b45309;
@@ -132,15 +132,15 @@
   --info: #2563eb;
   --info-bg: rgba(37, 99, 235, 0.07);
   /* editor syntax: the IDE's defaults for this theme; lib/theme.ts sets the desktop's own */
-  --syn-keyword: #6d28d9;
-  --syn-control: #be185d;
-  --syn-type: #0e7490;
-  --syn-ident: #1a1530;
-  --syn-number: #a21caf;
-  --syn-string: #047857;
-  --syn-comment: #7a7596;
-  --syn-delim: #be185d;
-  --syn-method: #b45309;
+  --syn-keyword: #4f46e5;
+  --syn-control: #4f46e5;
+  --syn-type: #0e6f96;
+  --syn-ident: #18181c;
+  --syn-number: #b45318;
+  --syn-string: #4e7a1e;
+  --syn-comment: #8a8c95;
+  --syn-delim: #62646d;
+  --syn-method: #18181c;
 }
 
 :root {
@@ -228,7 +228,7 @@ body {
   box-shadow: inset 0 2px 0 var(--accent);
 }
 
-/* Ideal style: the active tab's top line is the logo gradient */
+/* Ideal style: the active tab's top line in the solid brand indigo */
 [data-palette='ideal'] .tabbar button.active {
   box-shadow: none;
   background: var(--accent-line) top / 100% 2px no-repeat, var(--accent-soft);
