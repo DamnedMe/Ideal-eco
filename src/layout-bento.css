@@ -14,6 +14,8 @@ html[data-layout='bento'][data-theme='light'] {
   --b-tray: color-mix(in srgb, var(--bg) 92%, var(--accent));
   --b-shadow: 0 6px 20px rgba(20, 20, 60, 0.08);
 }
+/* Ideal style: a neutral grey tray, like the desktop, instead of the accent-tinted one */
+html[data-layout='bento'][data-theme='light'][data-palette='ideal'] { --b-tray: #e6e6ea; }
 
 html[data-layout='bento'] body {
   background: var(--b-tray);
@@ -82,7 +84,7 @@ html[data-layout='bento'] .change-row {
   border-left-color: transparent;
 }
 
-/* tab bar: a floating pill, the active tab filled with the accent (the logo gradient in Ideal style) */
+/* tab bar: a floating pill, the active tab filled with the accent (the brand indigo in Ideal style) */
 html[data-layout='bento'] .tabbar {
   margin: 6px var(--gutter-x) 10px;
   padding: 6px;
