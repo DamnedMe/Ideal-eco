@@ -6,27 +6,27 @@ import type { ReleaseChainItem, ReleaseChainView, ReleaseRepoPreview } from '../
 
 const branches = { dev: 'develop', qa: 'qa', prod: 'main' }
 const preview = (p: Partial<ReleaseRepoPreview>): ReleaseRepoPreview => ({
-  side: 'BE', repo: 'Themis-API', branches: ['develop', 'qa', 'main'], source: 'develop', target: 'qa',
+  side: 'BE', repo: 'Northwind-API', branches: ['develop', 'qa', 'main'], source: 'develop', target: 'qa',
   commits: [], workItems: [], existing: null, ...p
 })
 const commit = { commitId: 'a', message: '#1', author: 'x' }
-const item = (i: Partial<ReleaseChainItem>): ReleaseChainItem => ({ side: 'BE', repo: 'Themis-API', branches, status: 'waiting-qa', updatedAt: 0, ...i })
+const item = (i: Partial<ReleaseChainItem>): ReleaseChainItem => ({ side: 'BE', repo: 'Northwind-API', branches, status: 'waiting-qa', updatedAt: 0, ...i })
 const chain = (items: ReleaseChainItem[]): ReleaseChainView => ({ id: 'k', organization: 'o', project: 'p', autoComplete: false, createdAt: 0, items })
 
 // ── what create / chainStart act on ──
 {
   const be = preview({ commits: [commit] })
-  const fe = preview({ side: 'FE', repo: 'Themis-Frontend' })
+  const fe = preview({ side: 'FE', repo: 'Northwind-Frontend' })
   assert.deepEqual(actionable([be, fe], false, {}, []).map(p => p.side), ['BE'], 'nothing to promote is left out')
-  assert.deepEqual(actionable([be], false, { BE: { side: 'BE', repo: 'Themis-API', ok: true } }, []), [], 'a PR just created is done')
-  assert.equal(actionable([be], false, { BE: { side: 'BE', repo: 'Themis-API', ok: false } }, []).length, 1, 'a failed one can be tried again')
+  assert.deepEqual(actionable([be], false, { BE: { side: 'BE', repo: 'Northwind-API', ok: true } }, []), [], 'a PR just created is done')
+  assert.equal(actionable([be], false, { BE: { side: 'BE', repo: 'Northwind-API', ok: false } }, []).length, 1, 'a failed one can be tried again')
   assert.deepEqual(actionable([preview({ commits: [commit], existing: { id: 7, url: '' } })], false, {}, []), [], 'an active PR is not doubled')
   assert.deepEqual(actionable([preview({ target: null, commits: [commit] })], false, {}, []), [], 'a missing branch blocks')
   // chain: an active PR is followed, prod commits start at step 2, a running chain holds the repository
   const followed = preview({ prod: 'main', existing: { id: 7, url: '' } })
-  const step2 = preview({ side: 'FE', repo: 'Themis-Frontend', prod: 'master', prodCommits: 2 })
+  const step2 = preview({ side: 'FE', repo: 'Northwind-Frontend', prod: 'master', prodCommits: 2 })
   assert.deepEqual(actionable([followed, step2], true, {}, []).map(p => p.side), ['BE', 'FE'])
-  assert.deepEqual(actionable([followed], true, {}, [chain([item({ repo: 'THEMIS-api' })])]), [])
+  assert.deepEqual(actionable([followed], true, {}, [chain([item({ repo: 'NORTHWIND-api' })])]), [])
   assert.equal(actionable([followed], true, {}, [chain([item({ status: 'done' })])]).length, 1, 'a finished chain no longer holds it')
   assert.deepEqual(actionable([preview({ commits: [commit] })], true, {}, []), [], 'the chain needs the prod branch')
 }
@@ -42,7 +42,7 @@ assert.deepEqual(createNotice([{ side: 'BE', repo: 'r', ok: true, pr: { id: 5, u
   { text: 'PR create: BE #5 · fallite: FE', error: true })
 assert.deepEqual(createNotice([{ side: 'BE', repo: 'r', ok: true, pr: { id: 5, url: '' } }]), { text: 'PR di rilascio create: BE #5' })
 assert.deepEqual(chainNotice({ created: [{ side: 'BE', repo: 'r', ok: false }], chain: null }), { text: 'catena non avviata: PR develop → qa fallite (BE)', error: true })
-assert.equal(chainNotice({ created: [], chain: chain([item({ side: 'FE', repo: 'Themis-Frontend' })]) }).text, 'catena di rilascio avviata: FE Themis-Frontend')
+assert.equal(chainNotice({ created: [], chain: chain([item({ side: 'FE', repo: 'Northwind-Frontend' })]) }).text, 'catena di rilascio avviata: FE Northwind-Frontend')
 
 // ── chain steps, as the desktop card ──
 assert.deepEqual(chainSteps(item({ qaPr: { id: 1, url: '' }, qaNoAutoComplete: true })), {
